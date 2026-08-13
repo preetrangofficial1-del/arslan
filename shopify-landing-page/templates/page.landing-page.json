@@ -1,0 +1,12 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "settings": {}
+    },
+    "landing_page": {
+      "type": "landing-page"
+    }
+  },
+  "order": ["landing_page", "main"]
+}

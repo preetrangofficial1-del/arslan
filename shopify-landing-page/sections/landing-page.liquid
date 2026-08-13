@@ -1,0 +1,372 @@
+{%- comment -%}
+  High-converting Shopify landing page section.
+  - AJAX add-to-cart / buy-now (no page reload) via /cart/add.js
+  - Variant picker with live price/availability
+  - Countdown urgency bar, sticky mobile buy bar
+  - Testimonials, features, FAQ blocks
+  - Product structured data (JSON-LD) for SEO
+  Install: copy this file into /sections, the two files from /assets into
+  /assets, then add the section from the theme customizer or use the
+  included page template.
+{%- endcomment -%}
+
+{%- assign product = section.settings.product -%}
+
+<div
+  class="lp-root"
+  id="lp-{{ section.id }}"
+  data-landing-page
+  data-section-id="{{ section.id }}"
+  data-cart-behavior="{{ section.settings.cart_behavior }}"
+  style="
+    --lp-primary: {{ section.settings.primary_color }};
+    --lp-primary-text: {{ section.settings.button_text_color }};
+    --lp-accent: {{ section.settings.accent_color }};
+    --lp-text: {{ section.settings.text_color }};
+    --lp-bg: {{ section.settings.background_color }};
+    --lp-radius: {{ section.settings.corner_radius }}px;
+    padding-top: {{ section.settings.padding_top }}px;
+    padding-bottom: {{ section.settings.padding_bottom }}px;
+  "
+>
+  {%- if section.settings.announcement_text != blank -%}
+    <div class="lp-announcement">{{ section.settings.announcement_text }}</div>
+  {%- endif -%}
+
+  <section class="lp-hero">
+    {%- if section.settings.hero_image != blank -%}
+      <div class="lp-hero__media">
+        <img
+          src="{{ section.settings.hero_image | image_url: width: 800 }}"
+          srcset="
+            {{ section.settings.hero_image | image_url: width: 480 }} 480w,
+            {{ section.settings.hero_image | image_url: width: 800 }} 800w,
+            {{ section.settings.hero_image | image_url: width: 1200 }} 1200w,
+            {{ section.settings.hero_image | image_url: width: 1600 }} 1600w
+          "
+          sizes="(min-width: 990px) 50vw, 100vw"
+          alt="{{ section.settings.hero_image.alt | default: section.settings.heading | escape }}"
+          width="{{ section.settings.hero_image.width }}"
+          height="{{ section.settings.hero_image.height }}"
+          fetchpriority="high"
+          loading="eager"
+        >
+      </div>
+    {%- endif -%}
+    <div class="lp-hero__content">
+      {%- if section.settings.heading != blank -%}
+        <h1 class="lp-hero__heading">{{ section.settings.heading }}</h1>
+      {%- endif -%}
+      {%- if section.settings.subheading != blank -%}
+        <p class="lp-hero__subheading">{{ section.settings.subheading }}</p>
+      {%- endif -%}
+
+      {%- if section.settings.enable_countdown -%}
+        <div class="lp-countdown" data-countdown data-minutes="{{ section.settings.countdown_minutes }}">
+          {%- if section.settings.countdown_text != blank -%}
+            <span class="lp-countdown__label">{{ section.settings.countdown_text }}</span>
+          {%- endif -%}
+          <div class="lp-countdown__timer" data-countdown-timer aria-live="off">--:--:--</div>
+        </div>
+      {%- endif -%}
+
+      {%- if product != blank -%}
+        <a href="#lp-buybox-{{ section.id }}" class="lp-btn lp-btn--primary">{{ section.settings.button_buy_text | default: 'Order Now' }}</a>
+      {%- endif -%}
+    </div>
+  </section>
+
+  {%- if product != blank -%}
+    {%- assign current_variant = product.selected_or_first_available_variant -%}
+    <section class="lp-buybox" id="lp-buybox-{{ section.id }}" data-buy-box>
+      <div class="lp-buybox__gallery">
+        <img
+          class="lp-buybox__image"
+          data-variant-image
+          src="{{ current_variant.featured_image | default: product.featured_image | image_url: width: 700 }}"
+          srcset="
+            {{ current_variant.featured_image | default: product.featured_image | image_url: width: 400 }} 400w,
+            {{ current_variant.featured_image | default: product.featured_image | image_url: width: 700 }} 700w,
+            {{ current_variant.featured_image | default: product.featured_image | image_url: width: 1000 }} 1000w
+          "
+          sizes="(min-width: 990px) 45vw, 100vw"
+          alt="{{ product.featured_image.alt | default: product.title | escape }}"
+          width="{{ product.featured_image.width }}"
+          height="{{ product.featured_image.height }}"
+          loading="lazy"
+        >
+        {%- if product.images.size > 1 -%}
+          <div class="lp-buybox__thumbs">
+            {%- for image in product.images limit: 6 -%}
+              <button
+                type="button"
+                class="lp-buybox__thumb"
+                data-thumb
+                data-full-src="{{ image | image_url: width: 1000 }}"
+              >
+                <img src="{{ image | image_url: width: 120 }}" alt="{{ image.alt | escape }}" loading="lazy" width="60" height="60">
+              </button>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+
+      <div class="lp-buybox__info">
+        <h2 class="lp-buybox__title">{{ product.title }}</h2>
+
+        <div class="lp-price" data-price-wrapper>
+          <span class="lp-price__current" data-price>{{ current_variant.price | money }}</span>
+          <span
+            class="lp-price__compare"
+            data-compare-price
+            {%- unless current_variant.compare_at_price > current_variant.price %} hidden{% endunless %}
+          >{{ current_variant.compare_at_price | money }}</span>
+          {%- if current_variant.compare_at_price > current_variant.price -%}
+            {%- assign lp_discount = current_variant.compare_at_price | minus: current_variant.price | times: 100 | divided_by: current_variant.compare_at_price -%}
+            <span class="lp-price__badge" data-discount-badge>-{{ lp_discount }}%</span>
+          {%- endif -%}
+        </div>
+
+        {%- if product.description != blank -%}
+          <div class="lp-rich-text">{{ product.description }}</div>
+        {%- endif -%}
+
+        {%- unless product.has_only_default_variant -%}
+          {%- for option in product.options_with_values -%}
+            <div class="lp-option" data-option-index="{{ forloop.index0 }}">
+              <label class="lp-option__label">{{ option.name }}</label>
+              <div class="lp-option__values" role="group" aria-label="{{ option.name }}">
+                {%- for value in option.values -%}
+                  <button
+                    type="button"
+                    class="lp-option__value{% if forloop.first %} is-selected{% endif %}"
+                    data-option-value="{{ value | escape }}"
+                    aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+                  >{{ value }}</button>
+                {%- endfor -%}
+              </div>
+            </div>
+          {%- endfor -%}
+        {%- endunless -%}
+
+        {%- if section.settings.show_quantity_selector -%}
+          <div class="lp-quantity">
+            <label class="lp-quantity__label" for="lp-qty-{{ section.id }}">Quantity</label>
+            <div class="lp-quantity__control">
+              <button type="button" class="lp-quantity__btn" data-qty-minus aria-label="Decrease quantity">−</button>
+              <input type="number" id="lp-qty-{{ section.id }}" class="lp-quantity__input" min="1" value="1" inputmode="numeric" data-qty-input>
+              <button type="button" class="lp-quantity__btn" data-qty-plus aria-label="Increase quantity">+</button>
+            </div>
+          </div>
+        {%- endif -%}
+
+        <p class="lp-availability" data-availability{% if current_variant.available %} hidden{% endif %}>Out of stock</p>
+
+        <div class="lp-actions">
+          <button type="button" class="lp-btn lp-btn--secondary" data-add-to-cart {% unless current_variant.available %}disabled{% endunless %}>
+            <span data-btn-label>{{ section.settings.button_add_text | default: 'Add to Cart' }}</span>
+          </button>
+          <button type="button" class="lp-btn lp-btn--primary" data-buy-now {% unless current_variant.available %}disabled{% endunless %}>
+            <span data-btn-label>{{ section.settings.button_buy_text | default: 'Order Now' }}</span>
+          </button>
+        </div>
+
+        <p class="lp-status" role="status" aria-live="polite" data-status></p>
+
+        {%- assign trust_blocks = section.blocks | where: 'type', 'trust_badge' -%}
+        {%- if trust_blocks.size > 0 -%}
+          <ul class="lp-trust">
+            {%- for block in trust_blocks -%}
+              <li class="lp-trust__item" {{ block.shopify_attributes }}>
+                <span class="lp-trust__icon" aria-hidden="true">{{ block.settings.icon | default: '✔' }}</span>
+                <span>{{ block.settings.text }}</span>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+
+        <script type="application/json" data-product-json>
+          {{ product | json }}
+        </script>
+        <script type="application/json" data-money-format>
+          {{ shop.money_format | json }}
+        </script>
+      </div>
+    </section>
+  {%- endif -%}
+
+  {%- assign feature_blocks = section.blocks | where: 'type', 'feature' -%}
+  {%- if feature_blocks.size > 0 -%}
+    <section class="lp-features">
+      {%- for block in feature_blocks -%}
+        <div class="lp-features__item" {{ block.shopify_attributes }}>
+          <span class="lp-features__icon" aria-hidden="true">{{ block.settings.icon | default: '★' }}</span>
+          <h3 class="lp-features__title">{{ block.settings.title }}</h3>
+          <p class="lp-features__text">{{ block.settings.text }}</p>
+        </div>
+      {%- endfor -%}
+    </section>
+  {%- endif -%}
+
+  {%- assign testimonial_blocks = section.blocks | where: 'type', 'testimonial' -%}
+  {%- if testimonial_blocks.size > 0 -%}
+    <section class="lp-testimonials">
+      <h2 class="lp-section-heading">Customers Love It</h2>
+      <div class="lp-testimonials__track">
+        {%- for block in testimonial_blocks -%}
+          <div class="lp-testimonial" {{ block.shopify_attributes }}>
+            <div class="lp-testimonial__rating" aria-label="{{ block.settings.rating }} out of 5 stars">
+              {%- for i in (1..5) -%}
+                <span aria-hidden="true">{% if i <= block.settings.rating %}★{% else %}☆{% endif %}</span>
+              {%- endfor -%}
+            </div>
+            <p class="lp-testimonial__quote">&ldquo;{{ block.settings.quote }}&rdquo;</p>
+            <div class="lp-testimonial__author">
+              {%- if block.settings.avatar != blank -%}
+                <img src="{{ block.settings.avatar | image_url: width: 80 }}" alt="{{ block.settings.author | escape }}" width="40" height="40" loading="lazy">
+              {%- endif -%}
+              <span>{{ block.settings.author }}</span>
+            </div>
+          </div>
+        {%- endfor -%}
+      </div>
+    </section>
+  {%- endif -%}
+
+  {%- assign faq_blocks = section.blocks | where: 'type', 'faq' -%}
+  {%- if faq_blocks.size > 0 -%}
+    <section class="lp-faq">
+      <h2 class="lp-section-heading">Frequently Asked Questions</h2>
+      {%- for block in faq_blocks -%}
+        <details class="lp-faq__item" {{ block.shopify_attributes }}>
+          <summary class="lp-faq__question">{{ block.settings.question }}</summary>
+          <div class="lp-faq__answer">{{ block.settings.answer }}</div>
+        </details>
+      {%- endfor -%}
+    </section>
+  {%- endif -%}
+
+  {%- if product != blank -%}
+    <div class="lp-sticky-bar" data-sticky-bar hidden>
+      <div class="lp-sticky-bar__info">
+        <span class="lp-sticky-bar__title">{{ product.title }}</span>
+        <span class="lp-sticky-bar__price" data-price>{{ current_variant.price | money }}</span>
+      </div>
+      <button type="button" class="lp-btn lp-btn--primary" data-buy-now {% unless current_variant.available %}disabled{% endunless %}>
+        {{ section.settings.button_buy_text | default: 'Order Now' }}
+      </button>
+    </div>
+  {%- endif -%}
+</div>
+
+{%- if product != blank -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org/",
+      "@type": "Product",
+      "name": {{ product.title | json }},
+      "image": [{{ product.featured_image | image_url: width: 1200 | prepend: "https:" | json }}],
+      "description": {{ product.description | strip_html | json }},
+      "sku": {{ current_variant.sku | json }},
+      "offers": {
+        "@type": "Offer",
+        "priceCurrency": {{ cart.currency.iso_code | json }},
+        "price": {{ current_variant.price | money_without_currency | json }},
+        "availability": "https://schema.org/{% if current_variant.available %}InStock{% else %}OutOfStock{% endif %}",
+        "url": {{ shop.url | append: product.url | json }}
+      }
+    }
+  </script>
+{%- endif -%}
+
+{{ 'section-landing-page.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'section-landing-page.js' | asset_url }}" defer="defer"></script>
+
+{% schema %}
+{
+  "name": "Landing Page (Sales)",
+  "settings": [
+    { "type": "text", "id": "announcement_text", "label": "Announcement bar text", "default": "Free shipping on all orders today!" },
+    { "type": "header", "content": "Hero" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Get Yours Before It's Gone" },
+    { "type": "textarea", "id": "subheading", "label": "Subheading", "default": "Premium quality, fast delivery, and a happiness guarantee." },
+    { "type": "image_picker", "id": "hero_image", "label": "Hero image" },
+    { "type": "checkbox", "id": "enable_countdown", "label": "Enable countdown timer", "default": true },
+    { "type": "text", "id": "countdown_text", "label": "Countdown label", "default": "Offer ends in:" },
+    { "type": "number", "id": "countdown_minutes", "label": "Countdown length (minutes)", "default": 15 },
+    { "type": "header", "content": "Product" },
+    { "type": "product", "id": "product", "label": "Product to sell" },
+    { "type": "checkbox", "id": "show_quantity_selector", "label": "Show quantity selector", "default": true },
+    { "type": "text", "id": "button_add_text", "label": "Add to cart button text", "default": "Add to Cart" },
+    { "type": "text", "id": "button_buy_text", "label": "Buy now button text", "default": "Order Now" },
+    { "type": "select", "id": "cart_behavior", "label": "After adding to cart", "default": "inline",
+      "options": [
+        { "value": "inline", "label": "Show inline success message" },
+        { "value": "redirect_cart", "label": "Redirect to cart page" }
+      ]
+    },
+    { "type": "header", "content": "Design" },
+    { "type": "color", "id": "primary_color", "label": "Primary / button color", "default": "#1a7f37" },
+    { "type": "color", "id": "button_text_color", "label": "Button text color", "default": "#ffffff" },
+    { "type": "color", "id": "accent_color", "label": "Accent color", "default": "#ff5a5f" },
+    { "type": "color", "id": "text_color", "label": "Text color", "default": "#1a1a1a" },
+    { "type": "color", "id": "background_color", "label": "Background color", "default": "#ffffff" },
+    { "type": "range", "id": "corner_radius", "label": "Corner radius", "min": 0, "max": 24, "step": 2, "default": 10 },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 120, "step": 4, "default": 24 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 120, "step": 4, "default": 48 }
+  ],
+  "blocks": [
+    {
+      "type": "trust_badge",
+      "name": "Trust badge",
+      "settings": [
+        { "type": "text", "id": "icon", "label": "Icon (emoji)", "default": "🚚" },
+        { "type": "text", "id": "text", "label": "Text", "default": "Fast delivery" }
+      ]
+    },
+    {
+      "type": "feature",
+      "name": "Feature",
+      "settings": [
+        { "type": "text", "id": "icon", "label": "Icon (emoji)", "default": "⭐" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Premium Quality" },
+        { "type": "textarea", "id": "text", "label": "Text", "default": "Made with the finest materials to last." }
+      ]
+    },
+    {
+      "type": "testimonial",
+      "name": "Testimonial",
+      "settings": [
+        { "type": "image_picker", "id": "avatar", "label": "Avatar" },
+        { "type": "text", "id": "author", "label": "Author", "default": "Happy Customer" },
+        { "type": "range", "id": "rating", "label": "Rating", "min": 1, "max": 5, "step": 1, "default": 5 },
+        { "type": "textarea", "id": "quote", "label": "Quote", "default": "Amazing product, exactly as described. Will buy again!" }
+      ]
+    },
+    {
+      "type": "faq",
+      "name": "FAQ",
+      "settings": [
+        { "type": "text", "id": "question", "label": "Question", "default": "How long is delivery?" },
+        { "type": "richtext", "id": "answer", "label": "Answer", "default": "<p>Orders are delivered within 3-5 business days.</p>" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Landing Page (Sales)",
+      "blocks": [
+        { "type": "trust_badge" },
+        { "type": "trust_badge" },
+        { "type": "feature" },
+        { "type": "feature" },
+        { "type": "feature" },
+        { "type": "testimonial" },
+        { "type": "testimonial" },
+        { "type": "faq" },
+        { "type": "faq" }
+      ]
+    }
+  ]
+}
+{% endschema %}
