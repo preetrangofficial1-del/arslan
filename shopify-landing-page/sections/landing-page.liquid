@@ -10,7 +10,7 @@
   included page template.
 {%- endcomment -%}
 
-{%- assign product = section.settings.product -%}
+{%- assign product = section.settings.product | default: product -%}
 
 <div
   class="lp-root"

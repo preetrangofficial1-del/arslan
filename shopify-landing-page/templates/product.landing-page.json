@@ -1,0 +1,39 @@
+{
+  "sections": {
+    "landing_page": {
+      "type": "landing-page",
+      "settings": {
+        "announcement_text": "Winter New Arrival",
+        "heading": "AMBERLINE – Embroidered Winter 2Pc",
+        "subheading": "Premium winter Linen fabric, delicately embroidered shirt & trouser set.",
+        "enable_countdown": false,
+        "countdown_text": "",
+        "countdown_minutes": 15,
+        "show_quantity_selector": true,
+        "button_add_text": "Cart Mein Shamil Karein",
+        "button_buy_text": "Abhi Order Karein",
+        "cart_behavior": "inline",
+        "primary_color": "#6b4226",
+        "button_text_color": "#ffffff",
+        "accent_color": "#c0392b",
+        "text_color": "#1a1a1a",
+        "background_color": "#ffffff",
+        "corner_radius": 10,
+        "padding_top": 24,
+        "padding_bottom": 48
+      },
+      "blocks": {
+        "trust1": { "type": "trust_badge", "settings": { "icon": "🧵", "text": "Premium Winter Linen Fabric" } },
+        "trust2": { "type": "trust_badge", "settings": { "icon": "🔒", "text": "Secure Checkout" } },
+        "feat1": { "type": "feature", "settings": { "icon": "🪡", "title": "Hand Embroidered Detail", "text": "Beautifully embroidered shirt with intricate detailing." } },
+        "feat2": { "type": "feature", "settings": { "icon": "👗", "title": "Complete 2-Piece Set", "text": "Includes shirt and trouser for a full ready-to-wear look." } },
+        "feat3": { "type": "feature", "settings": { "icon": "📏", "title": "Comfortable Regular Fit", "text": "Slightly loose, relaxed fit designed for all-day comfort." } },
+        "faq1": { "type": "faq", "settings": { "question": "Yeh outfit kis fabric ka bana hai?", "answer": "<p>Yeh winter Linen fabric se banaya gaya hai, jo sardiyon ke liye behtareen hai.</p>" } },
+        "faq2": { "type": "faq", "settings": { "question": "Size kaise choose karoon?", "answer": "<p>Model ne Size S pehna hai. Apni body measurements ke mutabiq S, M, L ya XL mein se size select karein.</p>" } },
+        "faq3": { "type": "faq", "settings": { "question": "Rang bilkul photo jaisa hoga?", "answer": "<p>Rang thoda sa vary ho sakta hai photography lighting ki wajah se.</p>" } }
+      },
+      "block_order": ["trust1", "trust2", "feat1", "feat2", "feat3", "faq1", "faq2", "faq3"]
+    }
+  },
+  "order": ["landing_page"]
+}
